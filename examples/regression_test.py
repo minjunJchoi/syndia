@@ -4,7 +4,7 @@ Regression test for SYNDIA (compatibility layer, shape_model, amp_model and dist
 Runs OFFLINE (no MDSplus needed) on the shipped example: KSTAR #37389, 4150 ms, ECEI GT.
 
 Checks
-  1. shape_model='legacy', amp_model='legacy' reproduces data/..._REF.pkl  (the original code's result)
+  1. shape_model='legacy', amp_model='legacy' reproduces data/..._REF_legacy.pkl  (the original code's result)
   2. parallel run == sequential run
   3. line-shape normalisation  Int phi dw = 2 pi  ('general' must pass; 'legacy' is reported)
   4. ECE radiometer (X-mode, m = 2): 'general' == 'legacy' (the m = 2 integrand is unchanged)
@@ -72,7 +72,7 @@ if __name__ == '__main__':
         efm.set_profile('data/KSTAR_EFIT01_g037389.004150', 'data/ece_Te_37389_4150ms.dat',
                         'data/tci_ne_37389_4150ms.dat', bfactor=1.01)
         efm.set_channel(37389, ['ECEI_GT0101-2408'], ecei_params=ECEI_PARAMS)
-    ref = pickle.load(open('data/ecei_pos_37389_ECEI_GT0101-2408_4150ms_b1.01_max_REF.pkl', 'rb'))
+    ref = pickle.load(open('data/ecei_pos_37389_ECEI_GT0101-2408_4150ms_b1.01_max_REF_legacy.pkl', 'rb'))
     Rr, zr, taur, Trr = (np.asarray(x, float) for x in ref[1:5])
     if QUICK:
         sel = np.arange(0, len(efm.diag.clist), 8)
@@ -84,7 +84,7 @@ if __name__ == '__main__':
     L = run(efm, parallel=False, shape_model='legacy', amp_model='legacy')
     dR, dz = np.max(np.abs(L[0] - Rr)), np.max(np.abs(L[1] - zr))
     dtau, dT = np.max(np.abs(L[3] - taur) / taur), np.max(np.abs(L[4] - Trr) / Trr)
-    check('legacy reproduces _REF.pkl', dR < 1e-5 and dz < 1e-5 and dtau < 1e-3 and dT < 1e-4,
+    check('legacy reproduces _REF_legacy.pkl', dR < 1e-5 and dz < 1e-5 and dtau < 1e-3 and dT < 1e-4,
           f'max|dR| {dR:.1e} m, max|dz| {dz:.1e} m, max rel dtau {dtau:.1e}, max rel dTrad {dT:.1e}')
 
     # 2. parallel == sequential
